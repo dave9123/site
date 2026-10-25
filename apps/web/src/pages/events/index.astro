@@ -2,14 +2,13 @@
 import Layout from "@/layouts/Layout.astro";
 
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
 import eventImages from "@/assets/_imports";
 import { cn } from "cn";
+import { getCollection } from "astro:content";
+import { getLang, t } from "@nhy/i18n";
 
-// Prerendered so `imageService: "compile"` optimizes the images at build time.
-export const prerender = true;
-
-const collection = await getCollection("events");
+const lang = getLang(Astro.request);
+const collection = await getCollection(lang === "en" ? "eventsEN" : "eventsID");
 ---
 
 <Layout>
@@ -21,9 +20,20 @@ const collection = await getCollection("events");
       <div class="flex flex-col font-serif text-[2.5rem] leading-tight sm:text-5xl lg:text-6xl tracking-tight font-medium">
         <div class="w-full -mt-8 text-center md:text-left lg:w-[unset] flex flex-wrap items-baseline gap-x-[0.2em]">
           <p>
-            Hackathons isn't just about coding, it's about the{" "}
-            <span class="px-3 bg-indigo-600 text-white -rotate-3">fun</span> and{" "}
-            <span class="px-3 bg-indigo-600 text-white -rotate-3">
+            <span data-i18n="hero.events.tagline">
+              Hackathons isn't just about coding, it's about
+            </span>{" "}
+            <span
+              data-i18n="hero.events.tagline.1"
+              class="px-3 bg-indigo-600 text-white -rotate-3"
+            >
+              fun
+            </span>{" "}
+            <span data-i18n="hero.events.tagline.and">and</span>{" "}
+            <span
+              data-i18n="hero.events.tagline.2"
+              class="px-3 bg-indigo-600 text-white -rotate-3"
+            >
               creativity
             </span>
           </p>
@@ -59,7 +69,7 @@ const collection = await getCollection("events");
       </div>
     </div>
   </section>
-  <section class="inner py-8 flex flex-col gap-6">
+  <section class="inner py-8 flex flex-col gap-6 w-full">
     <div class="z-10 flex flex-col gap-6 w-full">
       {collection
         .sort((a, b) => (a.data.orderIndex || 0) - (b.data.orderIndex || 0))

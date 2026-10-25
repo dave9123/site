@@ -5,6 +5,10 @@ export default {
   "nav.support": "Dukung kami",
   "hero.tagline.1": "Tempat anak muda",
   "hero.tagline.2": "membangun generasi bangsa.",
+  "hero.events.tagline": "Hackathon bukan hanya tentang koding, tapi tentang",
+  "hero.events.tagline.1": "pengalaman",
+  "hero.events.tagline.and": "dan",
+  "hero.events.tagline.2": "keseruan",
   "hero.rotating": ["berkarya", "berkreasi", "berinovasi"],
   "hero.description":
     "Kami mendukung dan menyelenggarakan hackathon untuk generasi muda, dan memberikan ruang untuk belajar dan berkarya bersama.",

@@ -5,6 +5,10 @@ export default {
   "nav.support": "Support us",
   "hero.tagline.1": "A place where young",
   "hero.tagline.2": "build our generation.",
+  "hero.events.tagline": "Hackathons isn't just about coding, it's about",
+  "hero.events.tagline.1": "fun",
+  "hero.events.tagline.and": "and",
+  "hero.events.tagline.2": "creativity",
   "hero.rotating": ["makers", "innovators", "builders"],
   "hero.description":
     "We support and run hackathons for teens, building spaces where young programmers can learn, create, and thrive together.",

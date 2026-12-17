@@ -1,0 +1,139 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import Layout from "@/layouts/Layout.astro";
+import { blogAuthors, blogSource } from "@/lib/source";
+import { findPost, getBlogUrl, getPosts } from "@/lib/blog";
+
+export const prerender = true;
+
+export const getStaticPaths = (() => {
+  const paths = [];
+
+  for (const { language, pages } of blogSource.getLanguages()) {
+    const posts = getPosts(blogSource.getPages(language), blogAuthors);
+
+    for (const page of pages) {
+      const found = findPost(posts, page.url);
+      if (!found) continue;
+
+      paths.push({
+        params: {
+          lang: language,
+          slug: decodeURI(page.slugs.join("/")) || undefined,
+        },
+        props: { lang: language, page, ...found },
+      });
+    }
+  }
+
+  return paths;
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang, page, post, newer, older } = Astro.props;
+const { body: Content, toc } = await page.data.load();
+const provider = { lang, pathname: Astro.url.pathname, params: Astro.params };
+const backUrl = getBlogUrl([], lang);
+const date = post.date
+  ? new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-US", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(post.date)
+  : undefined;
+---
+
+<Layout title={post.title} description={post.description} lang={lang}>
+  <article class="inner max-w-4xl px-6 py-32">
+    <a
+      href={backUrl}
+      class="text-sm font-semibold text-muted-foreground underline decoration-border decoration-2 underline-offset-4 transition-colors hover:text-primary"
+    >
+      Back to blog
+    </a>
+
+    <header class="mt-10 flex flex-col gap-4 border-b border-border pb-10">
+      <div class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        {date && <time dateTime={post.date?.toISOString()}>{date}</time>}
+        {post.authors.map((author) => (
+          <span>{author.name}</span>
+        ))}
+      </div>
+      <h1 class="font-serif text-4xl font-medium leading-tight sm:text-5xl">
+        {post.title}
+      </h1>
+      {post.description && (
+        <p class="max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          {post.description}
+        </p>
+      )}
+      {post.tags.length > 0 && (
+        <div class="flex flex-wrap gap-2">
+          {post.tags.map((tag) => (
+            <a
+              href={tag.url}
+              class="rounded-full border border-border px-3 py-1 text-xs font-semibold transition-colors hover:border-primary hover:text-primary"
+            >
+              #{tag.name}
+            </a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="mt-10">
+      <Content {...provider} />
+    </div>
+
+    {toc.length > 0 && (
+      <nav class="mt-12 rounded-2xl border border-border bg-muted/35 p-6">
+        <p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+          On this page
+        </p>
+        <ul class="flex flex-col gap-2">
+          {toc.map((item) => (
+            <li style={`padding-left: ${(item.depth - 2) * 1}rem`}>
+              <a
+                href={item.url}
+                class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {item.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {(newer || older) && (
+      <nav class="mt-12 grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
+        {newer && (
+          <a
+            href={newer.url}
+            class="rounded-2xl border border-border p-5 transition-colors hover:border-primary"
+          >
+            <span class="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Newer post
+            </span>
+            <span class="mt-2 block font-serif text-xl font-medium">
+              {newer.title}
+            </span>
+          </a>
+        )}
+        {older && (
+          <a
+            href={older.url}
+            class="rounded-2xl border border-border p-5 transition-colors hover:border-primary sm:text-right"
+          >
+            <span class="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Older post
+            </span>
+            <span class="mt-2 block font-serif text-xl font-medium">
+              {older.title}
+            </span>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</Layout>

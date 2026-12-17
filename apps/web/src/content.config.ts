@@ -1,6 +1,8 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { metaLoader, pageLoader } from "@fumadocs/astro/loaders";
+import { blogPageSchema } from "@/lib/blog";
 
 const events = z.object({
   orderIndex: z.number().optional(),
@@ -73,4 +75,25 @@ const projectsID = defineCollection({
 //   }),
 // });
 
-export const collections = { eventsID, eventsEN, projectsID, projectsEN };
+const docs = defineCollection({
+  loader: pageLoader(),
+});
+
+const meta = defineCollection({
+  loader: metaLoader(),
+});
+
+const blog = defineCollection({
+  loader: pageLoader("blog"),
+  schema: blogPageSchema,
+});
+
+export const collections = {
+  eventsID,
+  eventsEN,
+  projectsID,
+  projectsEN,
+  docs,
+  meta,
+  blog,
+};

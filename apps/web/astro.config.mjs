@@ -22,7 +22,10 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      exclude: ["astro:content"],
+      exclude: ["astro:content", "@fumadocs/astro"],
+    },
+    ssr: {
+      noExternal: ["@fumadocs/astro"],
     },
     resolve: {
       alias: {
@@ -32,9 +35,18 @@ export default defineConfig({
   },
 
   integrations: [
+    fumadocs({
+      components: "./src/components/mdx.tsx",
+      collections: {
+        docs: { dir: "src/content/docs" },
+        blog: {
+          dir: "src/content/blog",
+          components: "./src/components/blog-mdx.tsx",
+        },
+      },
+    }),
     svelte(),
     react(),
     mdx(),
-    fumadocs({ components: "./src/components/mdx.tsx" }),
   ],
 });

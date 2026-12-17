@@ -1,0 +1,47 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import Layout from "@/layouts/Layout.astro";
+import { blogAuthors, blogSource } from "@/lib/source";
+import { getPosts, getTags } from "@/lib/blog";
+import { i18n } from "@/lib/i18n";
+
+export const prerender = true;
+
+export const getStaticPaths = (() => {
+  return i18n.languages.map((language) => ({
+    params: { lang: language },
+    props: { lang: language },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang } = Astro.props;
+const tags = getTags(getPosts(blogSource.getPages(lang), blogAuthors));
+---
+
+<Layout title="Blog tags" lang={lang}>
+  <section class="inner px-6 py-32">
+    <div class="flex max-w-2xl flex-col gap-4 border-b border-border pb-10">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+        Blog
+      </p>
+      <h1 class="font-serif text-4xl font-medium leading-tight sm:text-5xl">
+        Tags
+      </h1>
+    </div>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      {tags.map((tag) => (
+        <a
+          href={tag.url}
+          class="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+        >
+          #{tag.name}
+          <span class="text-muted-foreground">{tag.count}</span>
+        </a>
+      ))}
+      {tags.length === 0 && <p class="text-muted-foreground">No tags yet.</p>}
+    </div>
+  </section>
+</Layout>

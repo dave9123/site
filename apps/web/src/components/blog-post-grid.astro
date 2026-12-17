@@ -1,0 +1,65 @@
+---
+import type { BlogPost } from "@/lib/blog";
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+---
+
+{posts.length === 0 ? (
+  <slot name="empty">
+    <p class="text-muted-foreground">No posts yet.</p>
+  </slot>
+) : (
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {posts.map((post) => (
+      <article class="group flex flex-col overflow-hidden rounded-2xl border border-border bg-background transition-colors hover:border-primary">
+        {post.image && (
+          <img
+            src={post.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="aspect-video w-full object-cover"
+          />
+        )}
+        <div class="flex flex-1 flex-col gap-3 p-6">
+          {post.date && (
+            <time
+              dateTime={post.date.toISOString()}
+              class="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground"
+            >
+              {dateFormat.format(post.date)}
+            </time>
+          )}
+          <h2 class="font-serif text-2xl font-medium leading-tight">
+            <a href={post.url} class="transition-colors group-hover:text-primary">
+              {post.title}
+            </a>
+          </h2>
+          {post.description && (
+            <p class="text-sm leading-relaxed text-muted-foreground">
+              {post.description}
+            </p>
+          )}
+          <div class="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs">
+            {post.tags.map((tag) => (
+              <a
+                href={tag.url}
+                class="rounded-full border border-border px-2.5 py-1 font-semibold transition-colors hover:border-primary hover:text-primary"
+              >
+                #{tag.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+)}

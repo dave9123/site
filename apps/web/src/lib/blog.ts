@@ -1,0 +1,163 @@
+import { pageSchema } from "fumadocs-core/source/schema";
+import { z } from "astro/zod";
+import { i18n } from "@/lib/i18n";
+
+export const blogPageSchema = pageSchema.extend({
+  /** publish date, posts are sorted by it */
+  date: z.union([z.string(), z.date()]).optional(),
+  tags: z.array(z.string()).optional(),
+  /** keys of the authors passed to `getPosts()` */
+  authors: z.array(z.string()).optional(),
+  /** cover image URL */
+  image: z.string().optional(),
+});
+
+export interface BlogAuthor {
+  name: string;
+  /** role or job title */
+  title?: string;
+  /** link to profile or website */
+  url?: string;
+  /** avatar URL */
+  image?: string;
+}
+
+export interface BlogTag {
+  /** as written in the first post using it */
+  name: string;
+  /** URL segment, see `tagSlug()` */
+  slug: string;
+  /** URL of the tag page */
+  url: string;
+}
+
+export interface BlogPost {
+  url: string;
+  title: string;
+  description?: string;
+  date?: Date;
+  /** cover image URL */
+  image?: string;
+  tags: BlogTag[];
+  authors: BlogAuthor[];
+}
+
+type BlogPage = {
+  url: string;
+  locale?: string;
+  data: {
+    title?: string;
+    description?: string;
+    date?: string | Date;
+    tags?: string[];
+    authors?: string[];
+    image?: string;
+  };
+};
+
+/**
+ * URL of blog routes, like `getBlogUrl(['tags'], locale)` for the tags page.
+ * Keep the base URL in sync with `blogSource` in `lib/source.ts`.
+ */
+export function getBlogUrl(
+  slugs: string[] = [],
+  locale: string = i18n.defaultLanguage,
+): string {
+  return ["/blog", locale, ...slugs.filter(Boolean)].join("/");
+}
+
+/** lowercase, whitespace replaced by `-` */
+export function tagSlug(tag: string): string {
+  return tag.toLowerCase().replace(/\s+/g, "-");
+}
+
+/** Posts of blog pages, newest first, undated posts on top. */
+export function getPosts(
+  pages: BlogPage[],
+  authors: Record<string, BlogAuthor> = {},
+): BlogPost[] {
+  const posts: BlogPost[] = [];
+
+  for (const { url, locale, data } of pages) {
+    const post: BlogPost = {
+      url,
+      title: data.title ?? "Untitled",
+      description: data.description,
+      date: data.date === undefined ? undefined : new Date(data.date),
+      image: data.image,
+      tags: [],
+      authors: [],
+    };
+
+    for (const name of data.tags ?? []) {
+      const slug = tagSlug(name);
+      post.tags.push({
+        name,
+        slug,
+        url: getBlogUrl(["tags", slug], locale ?? i18n.defaultLanguage),
+      });
+    }
+    for (const id of data.authors ?? []) {
+      post.authors.push(authors[id] ?? { name: id });
+    }
+    posts.push(post);
+  }
+
+  const now = Date.now();
+  return posts.sort(
+    (a, b) => (b.date?.getTime() ?? now) - (a.date?.getTime() ?? now),
+  );
+}
+
+/** The post of `url`, and the posts published right after and before it. */
+export function findPost(
+  posts: BlogPost[],
+  url: string,
+): { post: BlogPost; newer?: BlogPost; older?: BlogPost } | undefined {
+  const index = posts.findIndex((post) => post.url === url);
+  const post = posts[index];
+  if (!post) return undefined;
+
+  return { post, newer: posts[index - 1], older: posts[index + 1] };
+}
+
+/** Tags of posts with their number of posts, most used first. */
+export function getTags(posts: BlogPost[]): (BlogTag & { count: number })[] {
+  const tags = new Map<string, BlogTag & { count: number }>();
+
+  for (const post of posts) {
+    for (const tag of post.tags) {
+      const info = tags.get(tag.slug);
+      if (info) info.count++;
+      else tags.set(tag.slug, { ...tag, count: 1 });
+    }
+  }
+
+  return Array.from(tags.values()).sort((a, b) => b.count - a.count);
+}
+
+/** A tag and its posts, `undefined` when no post has it. */
+export function getTagPosts(posts: BlogPost[], slug: string) {
+  const key = decode(slug);
+  let tag: BlogTag | undefined;
+  const tagged: BlogPost[] = [];
+
+  for (const post of posts) {
+    const match = post.tags.find((item) => item.slug === key);
+    if (!match) continue;
+
+    tag ??= match;
+    tagged.push(post);
+  }
+
+  if (tag) return { tag, posts: tagged };
+}
+
+/** Routers may pass the slug URI encoded. */
+function decode(slug: string) {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}

@@ -115,7 +115,9 @@ const lang = getLang(Astro.request);
       setLang(lang);
       updateFlags();
       window.posthog?.capture("language_changed", { language: lang });
-      posthogLogger.info("Visitor changed the site language", { language: lang });
+      posthogLogger.info("Visitor changed the site language", {
+        language: lang,
+      });
 
       await new Promise((resolve) => setTimeout(resolve, 700));
       if (signal.aborted) return;
@@ -160,15 +162,12 @@ const lang = getLang(Astro.request);
       <a href="/about" data-i18n="nav.about">
         {t("nav.about", lang)}
       </a>
-      <span class="text-muted-foreground/50 select-none">/</span>
       <a href="/events" data-i18n="nav.events">
         {t("nav.events", lang)}
       </a>
-      <span class="text-muted-foreground/50 select-none">/</span>
       <a href="/projects" data-i18n="nav.projects">
         {t("nav.projects", lang)}
       </a>
-      <span class="text-muted-foreground/50 select-none">/</span>
       <a href="/support-us" data-i18n="nav.support">
         {t("nav.support", lang)}
       </a>

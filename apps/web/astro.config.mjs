@@ -8,6 +8,7 @@ import react from "@astrojs/react";
 import { fileURLToPath } from "node:url";
 
 import mdx from "@astrojs/mdx";
+import fumadocs from "@fumadocs/astro";
 
 // https://astro.build/config
 export default defineConfig({
@@ -30,5 +31,10 @@ export default defineConfig({
     },
   },
 
-  integrations: [svelte(), react(), mdx()],
+  integrations: [
+    svelte(),
+    react(),
+    mdx(),
+    fumadocs({ components: "./src/components/mdx.tsx" }),
+  ],
 });

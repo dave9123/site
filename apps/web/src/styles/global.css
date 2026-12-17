@@ -181,3 +181,5 @@ html, body {
     background-position: 0 0;
   }
 }
+@import 'fumadocs-ui/css/shadcn.css';
+@import 'fumadocs-ui/css/preset.css';

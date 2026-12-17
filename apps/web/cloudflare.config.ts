@@ -22,6 +22,7 @@ export default defineConfig({
 				worker: "nhy-site-be",
 			}),
 			ASSETS: bindings.assets(),
+			IMAGES: bindings.images(),
 		},
 	},
 });

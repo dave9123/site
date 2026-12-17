@@ -13,7 +13,7 @@ import fumadocs from "@fumadocs/astro";
 // https://astro.build/config
 export default defineConfig({
   output: "server",
-  adapter: cloudflare({ imageService: "compile" }),
+  adapter: cloudflare({ imageService: "cloudflare-binding" }),
   session: false,
   // Emit prerendered pages as `events.html` so `/events` is served without a
   // redirect to `/events/`.
